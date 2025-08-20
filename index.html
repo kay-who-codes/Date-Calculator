@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📅 Date Calculator</title>
+    <style>
+        :root {
+            --primary-accent: #ffea00;
+            --secondary-accent: #faab00;
+            --bg-dark: #131313;
+            --text-light: #ffffff;
+            --text-secondary: #e0e0e0;
+            --input-bg: #2a2a2a;
+            --border-color: #404040;
+            --shadow-light: rgba(255, 234, 0, 0.1);
+            --shadow-medium: rgba(255, 234, 0, 0.2);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255, 234, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(250, 171, 0, 0.05) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: clamp(2.5rem, 5vw, 3.5rem);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .calculator {
+            background: rgba(42, 42, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 234, 0, 0.1);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+            transition: var(--transition);
+        }
+
+        .calculator:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 234, 0, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 2rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            font-size: 1.1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-light);
+            transition: var(--transition);
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 4px var(--shadow-light);
+            transform: translateY(-1px);
+        }
+
+        .input-field::placeholder {
+            color: #888;
+        }
+
+        .examples {
+            background: rgba(250, 171, 0, 0.1);
+            border: 1px solid rgba(250, 171, 0, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .examples h3 {
+            color: var(--secondary-accent);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .examples-column ul {
+            list-style: none;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .examples-column li {
+            margin-bottom: 0.5rem;
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .examples-column li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--secondary-accent);
+        }
+
+        .examples-column h4 {
+            color: var(--primary-accent);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result {
+            background: linear-gradient(135deg, rgba(255, 234, 0, 0.1), rgba(250, 171, 0, 0.1));
+            border: 2px solid var(--primary-accent);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .result.show {
+            animation: resultSlideIn 0.5s ease-out;
+        }
+
+        .result-date {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 700;
+            color: var(--primary-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-calculation {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+
+        .result-info {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .error {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+            border-color: rgba(255, 107, 107, 0.3);
+        }
+
+        .error .result-date {
+            color: #ff6b6b;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes resultSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .pulse {
+            animation: pulse 0.3s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+
+            .calculator {
+                padding: 2rem 1.5rem;
+                border-radius: 16px;
+            }
+
+            .header {
+                margin-bottom: 2rem;
+            }
+
+            .input-field {
+                padding: 0.875rem 1rem;
+                font-size: 1rem;
+            }
+
+            .examples {
+                padding: 1.25rem;
+            }
+
+            .examples-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .result {
+                padding: 1.5rem;
+                min-height: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 1rem 0.75rem;
+            }
+
+            .calculator {
+                padding: 1.5rem 1rem;
+            }
+
+            .input-field {
+                font-size: 0.95rem;
+            }
+        }
+
+        /* Touch-friendly tap targets */
+        @media (pointer: coarse) {
+            .input-field {
+                min-height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Date Calculator</h1>
+            <p>Perform natural language date calculations with ease. Use intuitive phrases or mathematical expressions.</p>
+        </header>
+
+        <main class="calculator">
+            <div class="input-group">
+                <label for="calculation">Enter your calculation:</label>
+                <input 
+                    type="text" 
+                    id="calculation" 
+                    class="input-field"
+                    placeholder="next month + 3 days"
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="examples">
+                <h3>Examples:</h3>
+                <div class="examples-grid">
+                    <div class="examples-column">
+                        <h4>Natural Language</h4>
+                        <ul>
+                            <li><strong>next month</strong> - First day of next month</li>
+                            <li><strong>last week + 2 days</strong> - Last Monday plus 2 days</li>
+                            <li><strong>tomorrow</strong> - Tomorrow's date</li>
+                            <li><strong>yesterday - 1 week</strong> - Yesterday minus 1 week</li>
+                        </ul>
+                    </div>
+                    <div class="examples-column">
+                        <h4>Mathematical</h4>
+                        <ul>
+                            <li><strong>today + 1w + 2d</strong> - Today plus 1 week and 2 days</li>
+                            <li><strong>2025-07-23 + 1m - 5d</strong> - Specific date calculation</li>
+                            <li><strong>today + 30d</strong> - Today plus 30 days</li>
+                            <li><strong>2025-12-25 - 1w</strong> - Christmas minus 1 week</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <section class="result" id="result">
+                <div class="result-date">Enter a calculation above</div>
+                <div class="result-info">Try phrases like "next week", "last month", or mathematical expressions</div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        class DateCalculator {
+            constructor() {
+                this.input = document.getElementById('calculation');
+                this.result = document.getElementById('result');
+                this.naturalLanguagePatterns = this.initializeNaturalLanguage();
+                this.init();
+            }
+
+            initializeNaturalLanguage() {
+                return {
+                    // Relative time expressions
+                    'today': () => new Date(),
+                    'tomorrow': () => {
+                        const date = new Date();
+                        date.setDate(date.getDate() + 1);
+                        return date;
+                    },
+                    'yesterday': () => {
+                        const date = new Date();
+                        date.setDate(date.getDate() - 1);
+                        return date;
+                    },
+                    
+                    // Week expressions
+                    'this week': () => this.getStartOfWeek(new Date()),
+                    'next week': () => {
+                        const date = this.getStartOfWeek(new Date());
+                        date.setDate(date.getDate() + 7);
+                        return date;
+                    },
+                    'last week': () => {
+                        const date = this.getStartOfWeek(new Date());
+                        date.setDate(date.getDate() - 7);
+                        return date;
+                    },
+                    
+                    // Month expressions
+                    'this month': () => {
+                        const date = new Date();
+                        date.setDate(1);
+                        return date;
+                    },
+                    'next month': () => {
+                        const date = new Date();
+                        date.setMonth(date.getMonth() + 1, 1);
+                        return date;
+                    },
+                    'last month': () => {
+                        const date = new Date();
+                        date.setMonth(date.getMonth() - 1, 1);
+                        return date;
+                    },
+                    
+                    // Year expressions
+                    'this year': () => {
+                        const date = new Date();
+                        date.setMonth(0, 1);
+                        return date;
+                    },
+                    'next year': () => {
+                        const date = new Date();
+                        date.setFullYear(date.getFullYear() + 1, 0, 1);
+                        return date;
+                    },
+                    'last year': () => {
+                        const date = new Date();
+                        date.setFullYear(date.getFullYear() - 1, 0, 1);
+                        return date;
+                    },
+                    
+                    // Weekend expressions
+                    'this weekend': () => this.getNextSaturday(new Date()),
+                    'next weekend': () => {
+                        const saturday = this.getNextSaturday(new Date());
+                        saturday.setDate(saturday.getDate() + 7);
+                        return saturday;
+                    },
+                    'last weekend': () => {
+                        const saturday = this.getNextSaturday(new Date());
+                        saturday.setDate(saturday.getDate() - 7);
+                        return saturday;
+                    }
+                };
+            }
+
+            init() {
+                this.input.addEventListener('input', this.handleInput.bind(this));
+                this.input.addEventListener('focus', this.handleFocus.bind(this));
+            }
+
+            handleInput(e) {
+                const value = e.target.value.trim();
+                if (value === '') {
+                    this.showDefault();
+                    return;
+                }
+
+                try {
+                    const result = this.calculateDate(value);
+                    this.showResult(result, value);
+                } catch (error) {
+                    this.showError(error.message);
+                }
+            }
+
+            handleFocus() {
+                this.result.classList.add('pulse');
+                setTimeout(() => {
+                    this.result.classList.remove('pulse');
+                }, 300);
+            }
+
+            calculateDate(expression) {
+                const cleanExpr = expression.toLowerCase().replace(/\s+/g, ' ').trim();
+                
+                // First try to parse as natural language
+                const naturalResult = this.parseNaturalLanguage(cleanExpr);
+                if (naturalResult) {
+                    return naturalResult.date;
+                }
+                
+                // Fall back to mathematical parsing
+                let currentDate = this.parseStartDate(cleanExpr);
+                let workingExpr = cleanExpr;
+
+                // Remove the starting date from expression if it was specified
+                if (cleanExpr.match(/^\d{4}-\d{2}-\d{2}/)) {
+                    workingExpr = cleanExpr.replace(/^\d{4}-\d{2}-\d{2}\s*/, '');
+                } else if (cleanExpr.startsWith('today')) {
+                    workingExpr = cleanExpr.replace(/^today\s*/, '');
+                }
+
+                // Parse operations
+                const operations = this.parseOperations(workingExpr);
+                
+                // Apply operations
+                for (const op of operations) {
+                    currentDate = this.applyOperation(currentDate, op);
+                }
+
+                return currentDate;
+            }
+
+            parseNaturalLanguage(expression) {
+                // Check for exact matches first
+                for (const [pattern, dateFunc] of Object.entries(this.naturalLanguagePatterns)) {
+                    if (expression === pattern) {
+                        return { date: dateFunc(), matched: pattern };
+                    }
+                }
+
+                // Check for patterns with additional operations
+                for (const [pattern, dateFunc] of Object.entries(this.naturalLanguagePatterns)) {
+                    if (expression.startsWith(pattern)) {
+                        const baseDate = dateFunc();
+                        const remainder = expression.replace(pattern, '').trim();
+                        
+                        if (remainder === '') {
+                            return { date: baseDate, matched: pattern };
+                        }
+                        
+                        // Parse additional operations
+                        const operations = this.parseOperations(remainder);
+                        let resultDate = baseDate;
+                        
+                        for (const op of operations) {
+                            resultDate = this.applyOperation(resultDate, op);
+                        }
+                        
+                        return { date: resultDate, matched: pattern };
+                    }
+                }
+
+                return null;
+            }
+
+            getStartOfWeek(date) {
+                const result = new Date(date);
+                const day = result.getDay();
+                const diff = result.getDate() - day + (day === 0 ? -6 : 1); // Adjust when day is Sunday
+                result.setDate(diff);
+                return result;
+            }
+
+            getNextSaturday(date) {
+                const result = new Date(date);
+                const day = result.getDay();
+                const daysUntilSaturday = (6 - day + 7) % 7 || 7;
+                result.setDate(result.getDate() + daysUntilSaturday);
+                return result;
+            }
+
+            parseStartDate(expression) {
+                const dateMatch = expression.match(/^(\d{4}-\d{2}-\d{2})/);
+                if (dateMatch) {
+                    const date = new Date(dateMatch[1]);
+                    if (isNaN(date.getTime())) {
+                        throw new Error('Invalid date format. Use YYYY-MM-DD format.');
+                    }
+                    return date;
+                }
+
+                if (expression.startsWith('today')) {
+                    return new Date();
+                }
+
+                // If no explicit date, assume operations start from today
+                return new Date();
+            }
+
+            parseOperations(expression) {
+                const operations = [];
+                const regex = /([+-])\s*(\d+)\s*([dwmy])/g;
+                let match;
+
+                while ((match = regex.exec(expression)) !== null) {
+                    operations.push({
+                        operator: match[1],
+                        value: parseInt(match[2]),
+                        unit: match[3]
+                    });
+                }
+
+                // Also parse natural language additions like "+ 2 days", "- 1 week"
+                const naturalOpsRegex = /([+-])\s*(\d+)\s+(day|days|week|weeks|month|months|year|years)/gi;
+                let naturalMatch;
+
+                while ((naturalMatch = naturalOpsRegex.exec(expression)) !== null) {
+                    const unit = naturalMatch[3].toLowerCase();
+                    let shortUnit;
+                    
+                    if (unit.startsWith('day')) shortUnit = 'd';
+                    else if (unit.startsWith('week')) shortUnit = 'w';
+                    else if (unit.startsWith('month')) shortUnit = 'm';
+                    else if (unit.startsWith('year')) shortUnit = 'y';
+
+                    operations.push({
+                        operator: naturalMatch[1],
+                        value: parseInt(naturalMatch[2]),
+                        unit: shortUnit
+                    });
+                }
+
+                return operations;
+            }
+
+            applyOperation(date, operation) {
+                const newDate = new Date(date.getTime());
+                const multiplier = operation.operator === '+' ? 1 : -1;
+                const value = operation.value * multiplier;
+
+                switch (operation.unit) {
+                    case 'd': // days
+                        newDate.setDate(newDate.getDate() + value);
+                        break;
+                    case 'w': // weeks
+                        newDate.setDate(newDate.getDate() + (value * 7));
+                        break;
+                    case 'm': // months
+                        newDate.setMonth(newDate.getMonth() + value);
+                        break;
+                    case 'y': // years
+                        newDate.setFullYear(newDate.getFullYear() + value);
+                        break;
+                    default:
+                        throw new Error(`Invalid unit: ${operation.unit}. Use d, w, m, or y.`);
+                }
+
+                return newDate;
+            }
+
+            formatDate(date) {
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                };
+                return date.toLocaleDateString('en-US', options);
+            }
+
+            formatShortDate(date) {
+                return date.toISOString().split('T')[0];
+            }
+
+            getDaysDifference(startDate, endDate) {
+                const timeDiff = endDate.getTime() - startDate.getTime();
+                return Math.round(timeDiff / (1000 * 60 * 60 * 24));
+            }
+
+            showResult(date, calculation) {
+                this.result.className = 'result show';
+                
+                const today = new Date();
+                const daysDiff = this.getDaysDifference(today, date);
+                const isToday = daysDiff === 0;
+                const isPast = daysDiff < 0;
+                const isFuture = daysDiff > 0;
+
+                let timeInfo = '';
+                if (isToday) {
+                    timeInfo = 'Today';
+                } else if (isPast) {
+                    timeInfo = `${Math.abs(daysDiff)} day${Math.abs(daysDiff) === 1 ? '' : 's'} ago`;
+                } else {
+                    timeInfo = `In ${daysDiff} day${daysDiff === 1 ? '' : 's'}`;
+                }
+
+                this.result.innerHTML = `
+                    <div class="result-date">${this.formatDate(date)}</div>
+                    <div class="result-calculation">${calculation}</div>
+                    <div class="result-info">${this.formatShortDate(date)} • ${timeInfo}</div>
+                `;
+            }
+
+            showError(message) {
+                this.result.className = 'result error show';
+                this.result.innerHTML = `
+                    <div class="result-date">Error</div>
+                    <div class="result-info">${message}</div>
+                `;
+            }
+
+            showDefault() {
+                this.result.className = 'result';
+                this.result.innerHTML = `
+                    <div class="result-date">Enter a calculation above</div>
+                    <div class="result-info">Try phrases like "next week", "last month", or mathematical expressions</div>
+                `;
+            }
+        }
+
+        // Initialize the calculator when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new DateCalculator();
+        });
+    </script>
+</body>
+</html>
